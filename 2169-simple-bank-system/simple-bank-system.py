@@ -1,38 +1,29 @@
 class Bank:
 
     def __init__(self, balance: list[int]):
-        self.balance = balance
-        self.n = len(balance)
+        self.balances = {}
+        for i, bal in enumerate(balance):
+            self.balances[i+1] = bal
 
     def transfer(self, account1: int, account2: int, money: int) -> bool:
-        if not self.isValidAccount(account1) or not self.isValidAccount(account2) or not self.isValidAmount(account1, money):
+        if not account1 in self.balances or not account2 in self.balances or money < 0:
             return False
-        self.balance[account1-1] -= money
-        self.balance[account2-1] += money
-        return True
-
-
+        if self.balances[account1] - money >= 0:
+            self.balances[account1] -= money
+            self.balances[account2] += money
+            return True
+        return False
+        
     def deposit(self, account: int, money: int) -> bool:
-        if not self.isValidAccount(account):
+        if not account in self.balances or money < 0:
             return False
-        self.balance[account-1] += money
+        self.balances[account] += money
         return True
-
 
     def withdraw(self, account: int, money: int) -> bool:
-        if not self.isValidAccount(account) or not self.isValidAmount(account, money):
+        if not account in self.balances or self.balances[account] - money < 0:
             return False
-        self.balance[account-1] -= money
-        return True
-
-    def isValidAccount(self, account):
-        if not 1 <= account <= self.n:
-            return False
-        return True
-    
-    def isValidAmount(self, account, amount):
-        if not amount <= self.balance[account-1]:
-            return False
+        self.balances[account] -= money
         return True
         
 
